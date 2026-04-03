@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}History - PrimeTrade Bot{% endblock %}
+
+{% block content %}
+<main class="max-w-7xl mx-auto px-4 pt-20 space-y-6 pb-24">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 py-4">
+        <div>
+            <h1 class="font-headline text-3xl font-extrabold tracking-tight text-white mb-1">Trade History</h1>
+            <p class="font-label text-sm text-on-surface-variant">Your recent orders and transactions</p>
+        </div>
+    </div>
+
+    <!-- History Content -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Main Log Table -->
+        <div class="lg:col-span-9 space-y-4">
+            <div class="bg-surface-container-low rounded-2xl overflow-hidden">
+                <div class="grid grid-cols-6 px-6 py-4 border-b border-outline-variant/15 text-[10px] font-black uppercase tracking-[0.15em] text-outline">
+                    <div class="col-span-1">Symbol</div>
+                    <div class="col-span-1">Side</div>
+                    <div class="col-span-1">Type</div>
+                    <div class="col-span-1 text-right">Price</div>
+                    <div class="col-span-1 text-right">Size</div>
+                    <div class="col-span-1 text-right">Status</div>
+                </div>
+                <div id="history-table" class="divide-y divide-outline-variant/5">
+                    <div class="grid grid-cols-6 px-6 py-5">
+                        <div class="col-span-6 text-center text-on-surface-variant">Loading order history...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Sidebar -->
+        <div class="lg:col-span-3 space-y-6">
+            <!-- Stats Card -->
+            <div class="bg-surface-container-high p-6 rounded-2xl border border-outline-variant/10">
+                <h3 class="font-headline font-bold text-sm text-white mb-4">Activity Stats</h3>
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-on-surface-variant">Total Orders</span>
+                        <span class="text-sm font-bold text-secondary" id="total-orders">0</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-on-surface-variant">Success Rate</span>
+                        <span class="text-sm font-bold text-secondary" id="success-rate">0%</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-surface-container-lowest rounded-full overflow-hidden">
+                        <div id="success-bar" class="bg-secondary h-full w-0"></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4 pt-4 border-t border-outline-variant/10">
+                        <div>
+                            <p class="text-[10px] text-outline uppercase font-black">Buy</p>
+                            <p class="text-lg font-headline font-extrabold text-white" id="buy-count">0</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] text-outline uppercase font-black">Sell</p>
+                            <p class="text-lg font-headline font-extrabold text-white" id="sell-count">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance Card -->
+            <div class="bg-gradient-to-br from-primary-container/20 to-surface-container-high p-6 rounded-2xl border border-primary/10">
+                <span class="material-symbols-outlined text-primary mb-3">insights</span>
+                <h3 class="font-headline font-bold text-sm text-white mb-2">Performance</h3>
+                <p class="text-xs text-on-surface-variant leading-relaxed mb-4">Your current trading activity and success metrics.</p>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    async function loadOrderHistory() {
+        try {
+            const res = await fetch('/api/orders-history?limit=20');
+            const data = await res.json();
+            
+            if (data.status === 'success' && data.orders.length > 0) {
+                const tableHtml = data.orders.map(order => `
+                    <div class="grid grid-cols-6 px-6 py-5 items-center hover:bg-surface-container-high/50 transition-colors cursor-pointer group">
+                        <div class="col-span-1 font-headline font-bold text-sm text-white">${order.symbol}</div>
+                        <div class="col-span-1">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded text-[10px] font-black ${
+                                order.side === 'BUY' 
+                                ? 'bg-secondary/10 text-secondary border border-secondary/20' 
+                                : 'bg-error/10 text-error border border-error/20'
+                            } uppercase">${order.side}</span>
+                        </div>
+                        <div class="col-span-1">
+                            <span class="text-xs font-medium">${order.type}</span>
+                        </div>
+                        <div class="col-span-1 text-right tabular font-label text-sm text-white">$${parseFloat(order.price).toFixed(2)}</div>
+                        <div class="col-span-1 text-right tabular font-label text-sm text-white">${parseFloat(order.quantity).toFixed(4)}</div>
+                        <div class="col-span-1 text-right">
+                            <span class="text-xs font-medium ${
+                                order.status === 'FILLED' ? 'text-secondary' :
+                                order.status === 'CANCELED' ? 'text-outline' : 'text-error'
+                            }">${order.status}</span>
+                        </div>
+                    </div>
+                `).join('');
+                
+                document.getElementById('history-table').innerHTML = tableHtml;
+                
+                // Update stats
+                const totalOrders = data.orders.length;
+                const filledOrders = data.orders.filter(o => o.status === 'FILLED').length;
+                const successRate = Math.round((filledOrders / totalOrders) * 100);
+                const buyCount = data.orders.filter(o => o.side === 'BUY').length;
+                const sellCount = data.orders.filter(o => o.side === 'SELL').length;
+                
+                document.getElementById('total-orders').textContent = totalOrders;
+                document.getElementById('success-rate').textContent = `${successRate}%`;
+                document.getElementById('success-bar').style.width = `${successRate}%`;
+                document.getElementById('buy-count').textContent = buyCount;
+                document.getElementById('sell-count').textContent = sellCount;
+            } else {
+                document.getElementById('history-table').innerHTML = `
+                    <div class="grid grid-cols-6 px-6 py-5">
+                        <div class="col-span-6 text-center text-on-surface-variant">No orders yet</div>
+                    </div>
+                `;
+            }
+        } catch (error) {
+            console.error('Error loading history:', error);
+            document.getElementById('history-table').innerHTML = `
+                <div class="grid grid-cols-6 px-6 py-5">
+                    <div class="col-span-6 text-center text-error">Error loading history</div>
+                </div>
+            `;
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadOrderHistory);
+    // Refresh every 5 seconds
+    setInterval(loadOrderHistory, 5000);
+</script>
+{% endblock %}

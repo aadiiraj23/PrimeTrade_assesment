@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>{% block title %}Trading Bot{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "surface-container-high": "#272a2e",
+                        "on-primary": "#402d00",
+                        "surface": "#111417",
+                        "surface-container-lowest": "#0b0e11",
+                        "on-error": "#690005",
+                        "tertiary": "#ffd4d5",
+                        "inverse-surface": "#e1e2e7",
+                        "on-secondary-fixed": "#002111",
+                        "on-primary-fixed": "#261a00",
+                        "surface-container-highest": "#323538",
+                        "surface-container-low": "#191c1f",
+                        "tertiary-fixed-dim": "#ffb3b5",
+                        "on-tertiary-fixed": "#40000b",
+                        "on-error-container": "#ffdad6",
+                        "outline": "#9c8f7a",
+                        "on-primary-fixed-variant": "#5c4300",
+                        "inverse-on-surface": "#2e3134",
+                        "surface-tint": "#f7be33",
+                        "primary": "#ffda91",
+                        "secondary-container": "#00c77e",
+                        "background": "#111417",
+                        "secondary-fixed": "#60feae",
+                        "tertiary-container": "#ffadb0",
+                        "on-secondary-fixed-variant": "#005231",
+                        "on-tertiary-fixed-variant": "#920026",
+                        "on-secondary-container": "#004c2d",
+                        "primary-container": "#f3ba2f",
+                        "on-secondary": "#003920",
+                        "surface-bright": "#37393d",
+                        "surface-variant": "#323538",
+                        "on-primary-container": "#674b00",
+                        "surface-container": "#1d2023",
+                        "error": "#ffb4ab",
+                        "primary-fixed": "#ffdea0",
+                        "on-tertiary-container": "#a3002c",
+                        "primary-fixed-dim": "#f7be33",
+                        "on-background": "#e1e2e7",
+                        "outline-variant": "#4f4634",
+                        "surface-dim": "#111417",
+                        "on-surface-variant": "#d3c5ad",
+                        "secondary-fixed-dim": "#3be194",
+                        "secondary": "#3fe397",
+                        "tertiary-fixed": "#ffdada",
+                        "inverse-primary": "#795900",
+                        "on-surface": "#e1e2e7",
+                        "on-tertiary": "#680018",
+                        "error-container": "#93000a"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    fontFamily: {
+                        "headline": ["Manrope"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            line-height: 1;
+        }
+        .tnum { font-variant-numeric: tabular-nums; }
+        body { min-height: max(884px, 100dvh); }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body selection:bg-primary/30">
+    <!-- Top Navigation -->
+    <header class="fixed top-0 left-0 w-full z-50 bg-[#111417] flex justify-between items-center px-4 h-16">
+        <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[#F3BA2F]">currency_exchange</span>
+            <h1 class="font-['Manrope'] text-sm tracking-tight font-bold uppercase text-[#F3BA2F]">BTCUSDT</h1>
+        </div>
+        <div id="connection-status" class="flex items-center gap-4">
+            <button class="bg-[#272A2E] text-[#F3BA2F] px-3 py-1 rounded-full text-[10px] font-black tracking-widest flex items-center gap-1.5 border border-[#F3BA2F]/20">
+                <span class="w-1.5 h-1.5 bg-secondary rounded-full"></span>
+                <span id="status-text">CONNECTING</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    {% block content %}{% endblock %}
+
+    <!-- Bottom Navigation -->
+    <nav class="md:hidden fixed bottom-0 left-0 w-full z-50 bg-[#191C1F] flex justify-around items-center px-4 pb-4 pt-2 border-t border-[#4F4634]/15 shadow-[0px_-4px_12px_rgba(0,0,0,0.3)]">
+        <a href="/" class="nav-link flex flex-col items-center justify-center text-[#4F4634] p-2 scale-95 active:scale-90 transition-transform" data-page="dashboard">
+            <span class="material-symbols-outlined text-2xl">dashboard</span>
+            <span class="font-['Inter'] text-[10px] font-medium uppercase tracking-wider mt-1">Dashboard</span>
+        </a>
+        <a href="/orders" class="nav-link flex flex-col items-center justify-center text-[#4F4634] p-2 scale-95 active:scale-90 transition-transform" data-page="orders">
+            <span class="material-symbols-outlined text-2xl">list_alt</span>
+            <span class="font-['Inter'] text-[10px] font-medium uppercase tracking-wider mt-1">Orders</span>
+        </a>
+        <a href="/history" class="nav-link flex flex-col items-center justify-center text-[#4F4634] p-2 scale-95 active:scale-90 transition-transform" data-page="history">
+            <span class="material-symbols-outlined text-2xl">history</span>
+            <span class="font-['Inter'] text-[10px] font-medium uppercase tracking-wider mt-1">History</span>
+        </a>
+        <a href="/settings" class="nav-link flex flex-col items-center justify-center text-[#4F4634] p-2 scale-95 active:scale-90 transition-transform" data-page="settings">
+            <span class="material-symbols-outlined text-2xl">settings</span>
+            <span class="font-['Inter'] text-[10px] font-medium uppercase tracking-wider mt-1">Settings</span>
+        </a>
+    </nav>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+
+{% block title %}Trading - PrimeTrade Bot{% endblock %}
+
+{% block content %}
+<main class="pt-20 pb-32 px-4 max-w-lg mx-auto space-y-6">
+    <!-- Live Ticker -->
+    <section class="bg-surface-container-lowest p-4 rounded-xl flex justify-between items-center">
+        <div class="flex flex-col">
+            <span class="text-[10px] font-label text-outline uppercase tracking-tighter">Mark Price</span>
+            <span class="text-xl font-headline font-extrabold tnum text-secondary" id="ticker-price">$0.00</span>
+        </div>
+        <div class="flex flex-col items-end">
+            <span class="text-[10px] font-label text-outline uppercase tracking-tighter">24h Change</span>
+            <span class="text-sm font-headline font-bold tnum text-secondary" id="ticker-change">+0.00%</span>
+        </div>
+    </section>
+
+    <!-- Trading Form -->
+    <div class="bg-surface-container-low rounded-xl p-6 shadow-2xl">
+        <form id="order-form" class="space-y-6">
+            <!-- Side Toggle -->
+            <div class="grid grid-cols-2 p-1 bg-surface-container-lowest rounded-lg">
+                <button class="py-2.5 rounded-md font-headline text-xs font-bold uppercase tracking-wider bg-secondary text-on-secondary transition-all side-btn" type="button" value="BUY">
+                    BUY
+                </button>
+                <button class="py-2.5 rounded-md font-headline text-xs font-bold uppercase tracking-wider text-outline hover:bg-surface-container-high transition-all side-btn" type="button" value="SELL">
+                    SELL
+                </button>
+            </div>
+
+            <!-- Order Type -->
+            <div class="space-y-1.5">
+                <label class="text-[10px] font-label text-outline uppercase font-semibold ml-1">Order Type</label>
+                <select id="order-type" class="w-full bg-surface-container-lowest border-none rounded-lg py-3.5 px-4 font-headline text-sm font-bold text-on-surface focus:ring-1 focus:ring-primary">
+                    <option value="MARKET" selected>MARKET</option>
+                    <option value="LIMIT">LIMIT</option>
+                </select>
+            </div>
+
+            <!-- Symbol -->
+            <div class="space-y-1.5">
+                <label class="text-[10px] font-label text-outline uppercase font-semibold ml-1">Symbol</label>
+                <select id="symbol" class="w-full bg-surface-container-lowest border-none rounded-lg py-3.5 px-4 font-headline text-sm font-bold text-on-surface focus:ring-1 focus:ring-primary">
+                    <option value="BTCUSDT" selected>BTCUSDT</option>
+                    <option value="ETHUSDT">ETHUSDT</option>
+                    <option value="BNBUSDT">BNBUSDT</option>
+                    <option value="SOLUSDT">SOLUSDT</option>
+                </select>
+            </div>
+
+            <!-- Price Input (for LIMIT orders) -->
+            <div class="space-y-1.5" id="price-container" style="display: none;">
+                <div class="flex justify-between items-center px-1">
+                    <label class="text-[10px] font-label text-outline uppercase font-semibold">Price</label>
+                    <span class="text-[10px] font-label text-primary uppercase font-bold" id="last-price">Last: $0.00</span>
+                </div>
+                <div class="relative">
+                    <input id="price" class="w-full bg-surface-container-lowest border-none rounded-lg py-3.5 px-4 font-headline text-lg font-extrabold text-on-surface tnum placeholder:text-surface-container-highest focus:ring-1 focus:ring-primary" placeholder="0.00" type="text"/>
+                    <span class="absolute right-4 top-1/2 -translate-y-1/2 text-[10px] font-bold text-outline">USDT</span>
+                </div>
+            </div>
+
+            <!-- Quantity -->
+            <div class="space-y-1.5">
+                <label class="text-[10px] font-label text-outline uppercase font-semibold ml-1">Quantity</label>
+                <div class="relative">
+                    <input id="quantity" class="w-full bg-surface-container-lowest border-none rounded-lg py-3.5 px-4 font-headline text-lg font-extrabold text-on-surface tnum placeholder:text-surface-container-highest focus:ring-1 focus:ring-primary" placeholder="0.000" type="text" required/>
+                    <span class="absolute right-4 top-1/2 -translate-y-1/2 text-[10px] font-bold text-outline" id="qty-unit">BTC</span>
+                </div>
+                
+                <!-- Quick Amounts -->
+                <div class="flex justify-between gap-2 mt-3">
+                    <button class="flex-1 py-1 rounded bg-surface-container-high text-[10px] font-bold text-outline-variant hover:text-primary transition-colors quick-amt" type="button" data-amount="0.25">25%</button>
+                    <button class="flex-1 py-1 rounded bg-surface-container-high text-[10px] font-bold text-outline-variant hover:text-primary transition-colors quick-amt" type="button" data-amount="0.50">50%</button>
+                    <button class="flex-1 py-1 rounded bg-surface-container-high text-[10px] font-bold text-outline-variant hover:text-primary transition-colors quick-amt" type="button" data-amount="0.75">75%</button>
+                    <button class="flex-1 py-1 rounded bg-surface-container-high text-[10px] font-bold text-outline-variant hover:text-primary transition-colors quick-amt" type="button" data-amount="1.00">100%</button>
+                </div>
+            </div>
+
+            <!-- Info -->
+            <div class="pt-4 border-t border-outline-variant/10 space-y-2">
+                <div class="flex justify-between text-[11px] font-label">
+                    <span class="text-outline">Available Balance</span>
+                    <span class="text-on-surface font-bold tnum" id="available-balance">$0.00</span>
+                </div>
+                <div class="flex justify-between text-[11px] font-label">
+                    <span class="text-outline">Est. Margin</span>
+                    <span class="text-on-surface font-bold tnum" id="est-margin">$0.00</span>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button id="submit-btn" class="w-full py-4 rounded-xl bg-gradient-to-br from-primary to-primary-container text-on-primary font-headline text-sm font-black uppercase tracking-widest shadow-lg shadow-primary/10 active:scale-[0.98] transition-transform" type="submit">
+                Place Buy Order
+            </button>
+
+            <!-- Status Message -->
+            <div id="status-msg" style="display: none;" class="p-4 rounded-lg text-sm font-medium"></div>
+        </form>
+    </div>
+
+    <!-- Market Info -->
+    <div class="grid grid-cols-2 gap-4">
+        <div class="bg-surface-container-low p-4 rounded-xl">
+            <span class="text-[10px] font-label text-outline uppercase font-bold">Recent Trades</span>
+            <div id="recent-trades" class="space-y-2 mt-3">
+                <p class="text-[10px] text-on-surface-variant">Loading...</p>
+            </div>
+        </div>
+        <div class="bg-surface-container-low p-4 rounded-xl flex flex-col justify-between">
+            <div>
+                <span class="text-[10px] font-label text-outline uppercase font-bold">Leverage</span>
+                <div class="text-xl font-headline font-extrabold text-primary-container mt-1" id="leverage">1x</div>
+            </div>
+            <div class="h-1 w-full bg-surface-container-lowest rounded-full overflow-hidden">
+                <div class="h-full bg-primary-container w-[5%]"></div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    let selectedSide = 'BUY';
+    let selectedOrderType = 'MARKET';
+
+    // Update market info
+    async function updateMarketInfo() {
+        const symbol = document.getElementById('symbol').value;
+        try {
+            const res = await fetch(`/api/market-info?symbol=${symbol}`);
+            const data = await res.json();
+            
+            if (data.status === 'success') {
+                document.getElementById('ticker-price').textContent = `$${parseFloat(data.price).toFixed(2)}`;
+                document.getElementById('ticker-change').textContent = `${parseFloat(data.change) > 0 ? '+' : ''}${parseFloat(data.change).toFixed(2)}%`;
+                document.getElementById('last-price').textContent = `Last: $${parseFloat(data.price).toFixed(2)}`;
+            }
+        } catch (error) {
+            console.error('Error fetching market info:', error);
+        }
+    }
+
+    // Get status on load
+    document.addEventListener('DOMContentLoaded', async () => {
+        updateMarketInfo();
+        const res = await fetch('/api/status');
+        const data = await res.json();
+        if (data.status === 'success') {
+            document.getElementById('available-balance').textContent = `$${data.available.toFixed(2)}`;
+        }
+    });
+
+    // Side selection
+    document.querySelectorAll('.side-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.side-btn').forEach(b => {
+                b.classList.remove('bg-secondary', 'text-on-secondary');
+                b.classList.add('text-outline', 'hover:bg-surface-container-high');
+            });
+            btn.classList.add('bg-secondary', 'text-on-secondary');
+            btn.classList.remove('text-outline', 'hover:bg-surface-container-high');
+            selectedSide = btn.value;
+            document.getElementById('submit-btn').textContent = `Place ${selectedSide} Order`;
+        });
+    });
+
+    // Order type change
+    document.getElementById('order-type').addEventListener('change', (e) => {
+        selectedOrderType = e.target.value;
+        const priceContainer = document.getElementById('price-container');
+        if (selectedOrderType === 'LIMIT') {
+            priceContainer.style.display = 'block';
+        } else {
+            priceContainer.style.display = 'none';
+        }
+    });
+
+    // Symbol change
+    document.getElementById('symbol').addEventListener('change', updateMarketInfo);
+
+    // Quick amount buttons
+    document.querySelectorAll('.quick-amt').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            // Placeholder - would need to calculate based on max amount
+            const amount = parseFloat(btn.dataset.amount);
+            document.getElementById('quantity').value = (amount * 0.1).toFixed(3);
+        });
+    });
+
+    // Form submission
+    document.getElementById('order-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const submitBtn = document.getElementById('submit-btn');
+        const statusMsg = document.getElementById('status-msg');
+        const originalText = submitBtn.textContent;
+        
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'PLACING ORDER...';
+        statusMsg.style.display = 'none';
+
+        try {
+            const payload = {
+                symbol: document.getElementById('symbol').value,
+                side: selectedSide,
+                order_type: selectedOrderType,
+                quantity: document.getElementById('quantity').value,
+                price: selectedOrderType === 'LIMIT' ? document.getElementById('price').value : null
+            };
+
+            const res = await fetch('/api/place-order', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await res.json();
+
+            if (data.status === 'success') {
+                statusMsg.className = 'p-4 rounded-lg text-sm font-medium bg-secondary/10 text-secondary';
+                statusMsg.textContent = `✓ Order placed! ID: ${data.order.orderId}`;
+                document.getElementById('order-form').reset();
+                document.getElementById('submit-btn').textContent = 'Place Buy Order';
+                setTimeout(() => {
+                    window.location.href = '/history';
+                }, 2000);
+            } else {
+                statusMsg.className = 'p-4 rounded-lg text-sm font-medium bg-error/10 text-error';
+                statusMsg.textContent = `✗ Error: ${data.message}`;
+            }
+            statusMsg.style.display = 'block';
+        } catch (error) {
+            statusMsg.className = 'p-4 rounded-lg text-sm font-medium bg-error/10 text-error';
+            statusMsg.textContent = `✗ Error: ${error.message}`;
+            statusMsg.style.display = 'block';
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalText;
+        }
+    });
+</script>
+{% endblock %}

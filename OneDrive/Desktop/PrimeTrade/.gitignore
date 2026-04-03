@@ -1,0 +1,64 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+ENV/
+env/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Logs
+logs/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Distribution
+dist/
+build/
+*.egg-info/
+
+# API Keys & Credentials (SECURITY CRITICAL)
+*.key
+*.pem
+secrets.json
+api_keys.json
+credentials.json
+api_config.py
+BINANCE_API_KEY
+BINANCE_API_SECRET
+
+# Jupyter & Notebooks
+.ipynb_checkpoints/
+*.ipynb
+
+# Node modules
+node_modules/
+package-lock.json
+
+# Miscellaneous
+.env.production
+.env.staging
+*.tmp
+*.bak
